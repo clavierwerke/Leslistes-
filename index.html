@@ -703,7 +703,18 @@
   </div>
 </div>
 
-<script>
+<!-- Rename List Modal -->
+<div class="modal-overlay" id="renameListModal" style="display:none" onclick="if(event.target===this)closeModal('renameListModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('renameListModal')">×</button>
+    <h2>Rename List</h2>
+    <label>New Name</label>
+    <input type="text" id="renameListInput" placeholder="List name…" onkeydown="if(event.key==='Enter')saveRenameList()">
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveRenameList()">Save</button>
+    </div>
+  </div>
+</div>
 // ========== STATE ==========
 let state = {
   lists: [],
@@ -850,6 +861,7 @@ function renderMainPanel() {
   let html = `
     <div class="list-header-row">
       <span class="list-title-badge">${escHtml(list.name)}</span>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);" onclick="openRenameModal('${list.id}')">✎ Rename</button>
       <button class="btn btn-danger btn-sm" onclick="deleteList('${list.id}')">Delete List</button>
     </div>
     <!-- Add item form -->
@@ -966,6 +978,26 @@ function deleteList(listId) {
   render();
 }
 
+let renamingListId = null;
+
+function openRenameModal(listId) {
+  const list = state.lists.find(l => l.id === listId);
+  renamingListId = listId;
+  document.getElementById('renameListInput').value = list.name;
+  document.getElementById('renameListModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('renameListInput').select(), 50);
+}
+
+function saveRenameList() {
+  const newName = document.getElementById('renameListInput').value.trim();
+  if (!newName) return;
+  const list = state.lists.find(l => l.id === renamingListId);
+  list.name = newName;
+  save();
+  closeModal('renameListModal');
+  render();
+}
+
 // ========== ITEM MODAL ==========
 let editingListId = null;
 
@@ -1026,6 +1058,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeModal('itemModal');
     closeModal('newListModal');
+    closeModal('renameListModal');
   }
 });
 
