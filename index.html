@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Listes — My Collections</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --periwinkle: #8B9FD4;
+    --periwinkle-light: #C5D0EE;
+    --periwinkle-dark: #5F73B0;
+    --blue-deep: #3D5A99;
+    --purple: #7B5EA7;
+    --purple-light: #B48FD4;
+    --purple-dark: #5C3D8A;
+    --sage: #5E8F62;
+    --sage-light: #91C496;
+    --cream: #F8F4EC;
+    --cream-dark: #EDE6D8;
+    --gold: #C49A30;
+    --gold-light: #E8C56A;
+    --ink: #1E1530;
+    --card-bg: rgba(255,255,255,0.10);
+    --card-border: rgba(184,200,235,0.28);
+    --input-bg: rgba(255,255,255,0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #ffffff;
+    --text-muted: #ffffff;
+    --ui-font-size: 1.25rem;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    background: #1a1535;
+    color: #ffffff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  /* ── Global font unification ── */
+  *, *::before, *::after {
+    color: inherit;
+    font-family: inherit;
+  }
+
+  input, select, textarea, button {
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    color: #ffffff;
+  }
+
+  /* ── Van Gogh floral canvas background ── */
+  #vg-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* dark overlay so text stays readable */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 12, 38, 0.62);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 44px 0 32px;
+  }
+
+  .header-decoration {
+    font-size: 1.5rem;
+    color: var(--sage-light);
+    letter-spacing: 0.35em;
+    margin-bottom: 10px;
+    opacity: 0.75;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    font-weight: 700;
+    color: var(--cream);
+    text-shadow: 0 0 50px rgba(139,159,212,0.6), 0 2px 6px rgba(0,0,0,0.4);
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+
+  h1 span { color: var(--periwinkle-light); font-style: italic; }
+
+  .header-sub {
+    margin-top: 10px;
+    color: #ffffff;
+    font-style: italic;
+    font-size: var(--ui-font-size);
+    opacity: 0.9;
+  }
+
+  .floral {
+    display: inline-block;
+    color: var(--sage-light);
+    font-size: 1.4rem;
+    margin: 0 14px;
+    opacity: 0.8;
+    animation: sway 4s ease-in-out infinite;
+  }
+  .floral:nth-child(2) { animation-delay: -1.3s; color: var(--purple-light); }
+  .floral:nth-child(3) { animation-delay: -2.6s; color: var(--periwinkle-light); }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  /* ── Search ── */
+  .search-section { margin: 20px 0 8px; }
+
+  .search-wrap {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 15px 52px 15px 26px;
+    border: 2px solid var(--periwinkle-dark);
+    border-radius: 50px;
+    background: rgba(255,255,255,0.10);
+    color: #ffffff;
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    outline: none;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  }
+
+  .search-wrap input::placeholder { color: rgba(255,255,255,0.55); }
+  .search-wrap input:focus {
+    border-color: var(--purple-light);
+    background: rgba(255,255,255,0.14);
+    box-shadow: 0 0 24px rgba(168,130,201,0.35);
+  }
+
+  .search-icon {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--periwinkle-light);
+    font-size: 1.15rem;
+    pointer-events: none;
+  }
+
+  .search-results-bar {
+    text-align: center;
+    margin-top: 10px;
+    font-style: italic;
+    color: #ffffff;
+    font-size: var(--ui-font-size);
+    min-height: 24px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 26px 0 32px;
+    align-items: center;
+  }
+
+  .tab-btn {
+    padding: 10px 24px;
+    border: 2px solid rgba(107,125,184,0.5);
+    background: rgba(255,255,255,0.07);
+    color: #ffffff;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    letter-spacing: 0.02em;
+    transition: all 0.2s;
+    backdrop-filter: blur(6px);
+  }
+
+  .tab-btn:hover {
+    border-color: var(--purple-light);
+    color: #ffffff;
+    background: rgba(123,94,167,0.2);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--periwinkle-dark), var(--purple));
+    border-color: var(--purple-light);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(123,94,167,0.45);
+    font-weight: 600;
+  }
+
+  .tab-btn.add-list {
+    border-style: dashed;
+    border-color: var(--sage);
+    color: #ffffff;
+    background: rgba(94,143,98,0.08);
+  }
+
+  .tab-btn.add-list:hover {
+    background: rgba(94,143,98,0.18);
+    border-color: var(--sage-light);
+  }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .view-toggle {
+    display: flex;
+    gap: 3px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(107,125,184,0.4);
+    border-radius: 9px;
+    padding: 3px;
+  }
+
+  .view-btn {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: var(--ui-font-size);
+    transition: all 0.2s;
+    font-family: 'Lora', Georgia, serif;
+  }
+
+  .view-btn.active {
+    background: var(--periwinkle-dark);
+    color: #ffffff;
+  }
+
+  .sort-select {
+    padding: 8px 18px;
+    border: 1px solid rgba(107,125,184,0.4);
+    border-radius: 9px;
+    background: rgba(255,255,255,0.07);
+    color: #ffffff;
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .sort-select option { background: #2a1f3d; color: #ffffff; }
+
+  .category-filter {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .cat-pill {
+    padding: 5px 16px;
+    border: 1px solid rgba(107,125,184,0.4);
+    border-radius: 20px;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: var(--ui-font-size);
+    font-family: 'Lora', Georgia, serif;
+    transition: all 0.2s;
+  }
+
+  .cat-pill.active, .cat-pill:hover {
+    background: rgba(107,125,184,0.25);
+    border-color: var(--periwinkle-light);
+    color: #ffffff;
+  }
+
+  /* ── Add form ── */
+  .add-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+
+  .add-form input {
+    padding: 13px 18px;
+    border: 1.5px solid rgba(107,125,184,0.45);
+    border-radius: 11px;
+    background: rgba(255,255,255,0.09);
+    color: #ffffff;
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+
+  .add-form input::placeholder { color: rgba(255,255,255,0.45); }
+  .add-form input:focus {
+    border-color: var(--purple-light);
+    background: rgba(255,255,255,0.13);
+    box-shadow: 0 0 14px rgba(168,130,201,0.22);
+  }
+
+  .add-form .name-input { flex: 1; min-width: 200px; }
+
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    font-weight: 600;
+    color: #ffffff;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--periwinkle-dark), var(--purple));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(123,94,167,0.35);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 22px rgba(123,94,167,0.55); transform: translateY(-1px); }
+
+  .btn-danger {
+    background: rgba(190,80,80,0.2);
+    color: #ffffff;
+    border: 1.5px solid rgba(190,80,80,0.35);
+    font-size: var(--ui-font-size);
+  }
+  .btn-danger:hover { background: rgba(190,80,80,0.38); }
+
+  .btn-sm { padding: 6px 14px; font-size: var(--ui-font-size); border-radius: 8px; }
+
+  /* ── Cards ── */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+  }
+
+  .items-list { display: flex; flex-direction: column; gap: 11px; }
+
+  .item-card {
+    background: rgba(255,255,255,0.09);
+    border: 1.5px solid rgba(184,200,235,0.22);
+    border-radius: 16px;
+    padding: 17px 18px;
+    backdrop-filter: blur(10px);
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .item-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--periwinkle), var(--purple));
+    border-radius: 16px 0 0 16px;
+    transition: opacity 0.2s;
+  }
+
+  .item-card:hover {
+    border-color: rgba(180,143,212,0.5);
+    background: rgba(255,255,255,0.13);
+    box-shadow: 0 8px 28px rgba(80,50,130,0.3);
+    transform: translateY(-2px);
+  }
+
+  .item-card.is-done { opacity: 0.5; }
+  .item-card.is-done::before { background: var(--sage); }
+  .item-card.is-fav::before { background: linear-gradient(180deg, var(--gold), var(--gold-light)); }
+
+  .item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .item-check {
+    width: 22px; height: 22px;
+    border: 2px solid rgba(107,125,184,0.6);
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .item-check:hover { border-color: var(--purple-light); background: rgba(255,255,255,0.12); }
+  .item-check.checked {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: white;
+  }
+  .item-check.checked::after { content: '✓'; font-size: 13px; font-weight: bold; }
+
+  .item-title {
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    font-weight: 600;
+    color: #ffffff;
+    flex: 1;
+    line-height: 1.35;
+  }
+
+  .item-card.is-done .item-title { text-decoration: line-through; color: rgba(255,255,255,0.5); }
+
+  .item-fav {
+    cursor: pointer;
+    font-size: 1.15rem;
+    opacity: 0.35;
+    transition: all 0.2s;
+    color: var(--gold-light);
+    flex-shrink: 0;
+    padding: 2px;
+  }
+  .item-fav:hover, .item-fav.active { opacity: 1; transform: scale(1.2); }
+
+  .item-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 9px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .item-category {
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    font-style: italic;
+    padding: 3px 13px;
+    border-radius: 12px;
+    background: rgba(107,125,184,0.2);
+    border: 1px solid rgba(107,125,184,0.35);
+    color: #ffffff;
+    letter-spacing: 0.02em;
+  }
+
+  .item-notes-preview {
+    margin-top: 9px;
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    color: #ffffff;
+    font-style: italic;
+    opacity: 0.8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 70px 20px;
+    color: #ffffff;
+    opacity: 0.7;
+  }
+  .empty-state .empty-icon { font-size: 3.2rem; margin-bottom: 14px; }
+  .empty-state p { font-style: italic; font-size: var(--ui-font-size); }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,10,28,0.82);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: linear-gradient(150deg, rgba(38,27,60,0.98), rgba(52,35,82,0.96));
+    border: 1.5px solid rgba(180,143,212,0.4);
+    border-radius: 22px;
+    padding: 36px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.55), 0 0 50px rgba(123,94,167,0.22);
+    animation: slideUp 0.2s ease;
+    position: relative;
+  }
+
+  @keyframes slideUp { from { transform: translateY(22px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--cream);
+    margin-bottom: 24px;
+    padding-right: 44px;
+    line-height: 1.2;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 22px; right: 22px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #ffffff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.15); color: #ffffff; }
+
+  .modal label {
+    display: block;
+    margin-bottom: 7px;
+    color: #ffffff;
+    letter-spacing: 0.06em;
+    font-style: italic;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+  }
+
+  .modal input, .modal select, .modal textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid rgba(107,125,184,0.4);
+    border-radius: 11px;
+    background: rgba(255,255,255,0.07);
+    color: #ffffff;
+    font-family: 'Lora', Georgia, serif;
+    font-size: var(--ui-font-size);
+    outline: none;
+    margin-bottom: 18px;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+
+  .modal input::placeholder, .modal textarea::placeholder { color: rgba(255,255,255,0.4); }
+
+  .modal input:focus, .modal select:focus, .modal textarea:focus {
+    border-color: var(--purple-light);
+    background: rgba(255,255,255,0.11);
+    box-shadow: 0 0 14px rgba(168,130,201,0.25);
+  }
+
+  .modal textarea {
+    min-height: 170px;
+    resize: vertical;
+    line-height: 1.65;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+
+  /* ── List header ── */
+  .list-header-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .list-title-badge {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: #ffffff;
+    font-style: italic;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(42,31,61,0.3); }
+  ::-webkit-scrollbar-thumb { background: var(--periwinkle-dark); border-radius: 3px; }
+
+  .fav-badge {
+    font-size: var(--ui-font-size);
+    color: #ffffff;
+    letter-spacing: 0.05em;
+  }
+
+  mark {
+    background: rgba(201,168,76,0.28);
+    color: var(--gold-light);
+    border-radius: 3px;
+    padding: 0 3px;
+  }
+
+  @media (max-width: 600px) {
+    .items-grid { grid-template-columns: 1fr; }
+    .modal { padding: 26px 20px; }
+    .add-form input { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<canvas id="vg-bg"></canvas>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="header-decoration">
+      <span class="floral">✿</span>
+      <span class="floral">❋</span>
+      <span class="floral">✾</span>
+    </div>
+    <h1>Les <span>Listes</span></h1>
+    <p class="header-sub">my little collections of things to make & to see</p>
+  </header>
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search across all lists…" oninput="handleSearch()">
+      <span class="search-icon">✦</span>
+    </div>
+    <div class="search-results-bar" id="searchBar"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- Main panel -->
+  <div id="mainPanel"></div>
+</div>
+
+<!-- Item Modal -->
+<div class="modal-overlay" id="itemModal" style="display:none" onclick="closeItemModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('itemModal')">×</button>
+    <h2 id="itemModalTitle">Item Details</h2>
+    <label>Title</label>
+    <input type="text" id="itemTitleInput" placeholder="Title…">
+    <label>Category</label>
+    <input type="text" id="itemCategoryInput" placeholder="e.g. Italian, Drama, Dessert…">
+    <label>Notes</label>
+    <textarea id="itemNotesInput" placeholder="Add notes, ingredients, links, thoughts…"></textarea>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteCurrentItem()">Delete</button>
+      <button class="btn btn-primary" onclick="saveItemModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- New List Modal -->
+<div class="modal-overlay" id="newListModal" style="display:none" onclick="closeItemModal2(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('newListModal')">×</button>
+    <h2>New List</h2>
+    <label>List Name</label>
+    <input type="text" id="newListName" placeholder="e.g. Recipes to Try…">
+    <label>Default Category (optional)</label>
+    <input type="text" id="newListDefaultCat" placeholder="e.g. Recipes">
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="createList()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== STATE ==========
+let state = {
+  lists: [],
+  activeListId: null,
+  viewMode: 'grid',    // 'grid' | 'list'
+  sortBy: 'default',   // 'default' | 'alpha' | 'category'
+  filterCategory: null,
+  searchQuery: ''
+};
+
+let editingItemId = null;
+
+// ========== STORAGE ==========
+function save() {
+  localStorage.setItem('lesListes_v1', JSON.stringify(state.lists));
+}
+
+function load() {
+  const raw = localStorage.getItem('lesListes_v1');
+  if (raw) {
+    state.lists = JSON.parse(raw);
+  } else {
+    // Default lists
+    state.lists = [
+      { id: uid(), name: '🍴 Recipes to Make', items: [
+        { id: uid(), title: 'Bouillabaisse', category: 'French', notes: 'Classic Provençal fish stew. Need saffron and rouille.', done: false, fav: true },
+        { id: uid(), title: 'Tarte Tatin', category: 'Dessert', notes: '', done: false, fav: false },
+        { id: uid(), title: 'Shakshuka', category: 'Breakfast', notes: 'Add feta and fresh herbs on top.', done: true, fav: false },
+      ]},
+      { id: uid(), name: '🎬 Movies to Watch', items: [
+        { id: uid(), title: 'Portrait of a Lady on Fire', category: 'Drama', notes: 'French film, critically acclaimed', done: false, fav: true },
+        { id: uid(), title: 'Everything Everywhere All at Once', category: 'Sci-Fi', notes: '', done: true, fav: false },
+        { id: uid(), title: 'Amélie', category: 'Romance', notes: 'Need subtitles, watch with tea.', done: false, fav: false },
+      ]},
+    ];
+    save();
+  }
+  state.activeListId = state.lists[0]?.id || null;
+}
+
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+// ========== SEARCH ==========
+function handleSearch() {
+  state.searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+  render();
+}
+
+function highlight(text, query) {
+  if (!query) return escHtml(text);
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return escHtml(text).replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function itemMatchesSearch(item, query) {
+  if (!query) return true;
+  return (
+    item.title.toLowerCase().includes(query) ||
+    item.category.toLowerCase().includes(query) ||
+    item.notes.toLowerCase().includes(query)
+  );
+}
+
+// ========== RENDER ==========
+function render() {
+  renderTabs();
+  renderMainPanel();
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  let html = state.lists.map(l =>
+    `<button class="tab-btn ${l.id === state.activeListId ? 'active' : ''}" onclick="setActiveList('${l.id}')">${escHtml(l.name)}</button>`
+  ).join('');
+  html += `<button class="tab-btn add-list" onclick="openNewListModal()">+ New List</button>`;
+  tabs.innerHTML = html;
+}
+
+function renderMainPanel() {
+  const panel = document.getElementById('mainPanel');
+  const query = state.searchQuery;
+
+  // Search mode: show all matching items across lists
+  if (query) {
+    let allMatches = [];
+    state.lists.forEach(l => {
+      l.items.forEach(item => {
+        if (itemMatchesSearch(item, query)) {
+          allMatches.push({ item, listName: l.name, listId: l.id });
+        }
+      });
+    });
+    const bar = document.getElementById('searchBar');
+    bar.textContent = allMatches.length
+      ? `Found ${allMatches.length} result${allMatches.length !== 1 ? 's' : ''} across all lists`
+      : 'No results found';
+
+    if (allMatches.length === 0) {
+      panel.innerHTML = `<div class="empty-state"><div class="empty-icon">✦</div><p>Nothing found for "${escHtml(query)}"</p></div>`;
+      return;
+    }
+
+    let html = `<div class="items-grid">`;
+    allMatches.forEach(({ item, listName, listId }) => {
+      html += renderItemCard(item, query, listId, true, listName);
+    });
+    html += '</div>';
+    panel.innerHTML = html;
+    return;
+  }
+
+  document.getElementById('searchBar').textContent = '';
+
+  const list = state.lists.find(l => l.id === state.activeListId);
+  if (!list) {
+    panel.innerHTML = `<div class="empty-state"><div class="empty-icon">✿</div><p>Create a new list to begin your collection.</p></div>`;
+    return;
+  }
+
+  // Categories
+  const categories = [...new Set(list.items.map(i => i.category).filter(Boolean))];
+
+  // Sort & filter items
+  let items = [...list.items];
+  if (state.filterCategory) items = items.filter(i => i.category === state.filterCategory);
+
+  // Sorting: favorites first, then incomplete, then done, then by sort key
+  const sortFn = {
+    default: () => 0,
+    alpha: (a, b) => a.title.localeCompare(b.title),
+    category: (a, b) => a.category.localeCompare(b.category)
+  }[state.sortBy];
+
+  items.sort((a, b) => {
+    if (a.fav !== b.fav) return a.fav ? -1 : 1;
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return sortFn(a, b);
+  });
+
+  let html = `
+    <div class="list-header-row">
+      <span class="list-title-badge">${escHtml(list.name)}</span>
+      <button class="btn btn-danger btn-sm" onclick="deleteList('${list.id}')">Delete List</button>
+    </div>
+    <!-- Add item form -->
+    <div class="add-form">
+      <input class="name-input" type="text" id="newItemTitle" placeholder="Add new item…" onkeydown="if(event.key==='Enter')addItem('${list.id}')">
+      <input type="text" id="newItemCategory" placeholder="Category…" style="width:150px" onkeydown="if(event.key==='Enter')addItem('${list.id}')">
+      <button class="btn btn-primary" onclick="addItem('${list.id}')">Add</button>
+    </div>
+    <!-- Controls -->
+    <div class="controls">
+      <div class="view-toggle">
+        <button class="view-btn ${state.viewMode==='grid'?'active':''}" onclick="setView('grid')">⊞ Grid</button>
+        <button class="view-btn ${state.viewMode==='list'?'active':''}" onclick="setView('list')">≡ List</button>
+      </div>
+      <select class="sort-select" onchange="setSort(this.value)">
+        <option value="default" ${state.sortBy==='default'?'selected':''}>Sort: Default</option>
+        <option value="alpha" ${state.sortBy==='alpha'?'selected':''}>Sort: A–Z</option>
+        <option value="category" ${state.sortBy==='category'?'selected':''}>Sort: Category</option>
+      </select>
+      <div class="category-filter">
+        <button class="cat-pill ${!state.filterCategory?'active':''}" onclick="setFilter(null)">All</button>
+        ${categories.map(c =>
+          `<button class="cat-pill ${state.filterCategory===c?'active':''}" onclick="setFilter('${escHtml(c)}')">${escHtml(c)}</button>`
+        ).join('')}
+      </div>
+    </div>
+  `;
+
+  if (items.length === 0) {
+    html += `<div class="empty-state"><div class="empty-icon">✿</div><p>No items yet — add something above!</p></div>`;
+  } else {
+    html += `<div class="${state.viewMode==='grid' ? 'items-grid' : 'items-list'}">`;
+    items.forEach(item => {
+      html += renderItemCard(item, '', list.id, false, '');
+    });
+    html += '</div>';
+  }
+
+  panel.innerHTML = html;
+}
+
+function renderItemCard(item, query, listId, showListName, listName) {
+  const hasNotes = item.notes && item.notes.trim();
+  const notesPreview = hasNotes ? item.notes.slice(0, 80) + (item.notes.length > 80 ? '…' : '') : '';
+
+  return `
+    <div class="item-card ${item.done ? 'is-done' : ''} ${item.fav ? 'is-fav' : ''}"
+         onclick="openItemModal('${listId}', '${item.id}')">
+      <div class="item-header">
+        <div class="item-check ${item.done ? 'checked' : ''}"
+             onclick="event.stopPropagation(); toggleDone('${listId}', '${item.id}')"></div>
+        <span class="item-title">${highlight(item.title, query)}</span>
+        <span class="item-fav ${item.fav ? 'active' : ''}"
+              onclick="event.stopPropagation(); toggleFav('${listId}', '${item.id}')">★</span>
+      </div>
+      <div class="item-meta">
+        ${item.category ? `<span class="item-category">${highlight(item.category, query)}</span>` : ''}
+        ${item.fav ? `<span class="fav-badge">✦ favourite</span>` : ''}
+        ${showListName ? `<span class="item-category" style="border-color:rgba(168,130,201,0.4);color:var(--purple-light)">${escHtml(listName)}</span>` : ''}
+      </div>
+      ${hasNotes ? `<div class="item-notes-preview">${highlight(notesPreview, query)}</div>` : ''}
+    </div>
+  `;
+}
+
+// ========== ACTIONS ==========
+function setActiveList(id) {
+  state.activeListId = id;
+  state.filterCategory = null;
+  state.searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  render();
+}
+
+function setView(v) { state.viewMode = v; render(); }
+function setSort(v) { state.sortBy = v; render(); }
+function setFilter(v) { state.filterCategory = v; render(); }
+
+function addItem(listId) {
+  const titleEl = document.getElementById('newItemTitle');
+  const catEl = document.getElementById('newItemCategory');
+  const title = titleEl.value.trim();
+  if (!title) { titleEl.focus(); return; }
+  const list = state.lists.find(l => l.id === listId);
+  list.items.push({ id: uid(), title, category: catEl.value.trim(), notes: '', done: false, fav: false });
+  save();
+  titleEl.value = '';
+  catEl.value = '';
+  render();
+  titleEl.focus();
+}
+
+function toggleDone(listId, itemId) {
+  const list = state.lists.find(l => l.id === listId);
+  const item = list.items.find(i => i.id === itemId);
+  item.done = !item.done;
+  save();
+  render();
+}
+
+function toggleFav(listId, itemId) {
+  const list = state.lists.find(l => l.id === listId);
+  const item = list.items.find(i => i.id === itemId);
+  item.fav = !item.fav;
+  save();
+  render();
+}
+
+function deleteList(listId) {
+  if (!confirm('Delete this list and all its items?')) return;
+  state.lists = state.lists.filter(l => l.id !== listId);
+  state.activeListId = state.lists[0]?.id || null;
+  save();
+  render();
+}
+
+// ========== ITEM MODAL ==========
+let editingListId = null;
+
+function openItemModal(listId, itemId) {
+  const list = state.lists.find(l => l.id === listId);
+  const item = list.items.find(i => i.id === itemId);
+  editingListId = listId;
+  editingItemId = itemId;
+  document.getElementById('itemModalTitle').textContent = 'Edit: ' + item.title;
+  document.getElementById('itemTitleInput').value = item.title;
+  document.getElementById('itemCategoryInput').value = item.category;
+  document.getElementById('itemNotesInput').value = item.notes;
+  document.getElementById('itemModal').style.display = 'flex';
+}
+
+function saveItemModal() {
+  const list = state.lists.find(l => l.id === editingListId);
+  const item = list.items.find(i => i.id === editingItemId);
+  item.title = document.getElementById('itemTitleInput').value.trim() || item.title;
+  item.category = document.getElementById('itemCategoryInput').value.trim();
+  item.notes = document.getElementById('itemNotesInput').value;
+  save();
+  closeModal('itemModal');
+  render();
+}
+
+function deleteCurrentItem() {
+  if (!confirm('Delete this item?')) return;
+  const list = state.lists.find(l => l.id === editingListId);
+  list.items = list.items.filter(i => i.id !== editingItemId);
+  save();
+  closeModal('itemModal');
+  render();
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function closeItemModal(e) { if (e.target === document.getElementById('itemModal')) closeModal('itemModal'); }
+function closeItemModal2(e) { if (e.target === document.getElementById('newListModal')) closeModal('newListModal'); }
+
+// ========== NEW LIST MODAL ==========
+function openNewListModal() { document.getElementById('newListModal').style.display = 'flex'; document.getElementById('newListName').focus(); }
+
+function createList() {
+  const name = document.getElementById('newListName').value.trim();
+  if (!name) return;
+  const newList = { id: uid(), name, items: [] };
+  state.lists.push(newList);
+  state.activeListId = newList.id;
+  save();
+  closeModal('newListModal');
+  document.getElementById('newListName').value = '';
+  document.getElementById('newListDefaultCat').value = '';
+  render();
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal('itemModal');
+    closeModal('newListModal');
+  }
+});
+
+// ========== VAN GOGH FLORAL BACKGROUND ==========
+(function paintVanGogh() {
+  const canvas = document.getElementById('vg-bg');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    draw();
+  }
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function rndInt(a, b) { return Math.floor(rnd(a, b + 1)); }
+
+  // Van Gogh palette
+  const skyColors = ['#1a1060','#231a6e','#2a2280','#1e2a7a','#162050','#0f1840','#2d1a5e','#1a0e3a'];
+  const swirlColors = ['#3d5299','#4a6abf','#5878cc','#6b8dd4','#8ba3d9','#a8bce8','#7b9cd4','#4a65b0'];
+  const greenColors = ['#2d5e32','#3a7040','#4a8a50','#2e6b3a','#538b5a','#3d7548','#6aaa72','#1e4a28'];
+  const sunflowerYellow = ['#d4a017','#e8b820','#f5c830','#c89010','#e0aa18','#f0c025','#b87e0c'];
+  const sunflowerCenter = ['#3d2008','#5a3010','#4a2808','#6e3c14','#2e1804'];
+  const irisColors = ['#5a3a9e','#6b4ab0','#7a5abf','#8b6acc','#4a2a8a','#9b7ad4','#3d2080','#c0a8e8'];
+  const roseColors = ['#9e3a5a','#b04a6a','#c05a7a','#8a2a4a','#d06a88','#7a2040'];
+  const petalAccents = ['#d4b0c8','#e8c8d8','#f0d8e8','#c8a0b8'];
+
+  function strokeBrush(x, y, dx, dy, w, color, alpha = 0.85) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    const cx1 = x + dx * 0.3 + rnd(-dx * 0.3, dx * 0.3);
+    const cy1 = y + dy * 0.3 + rnd(-dy * 0.3, dy * 0.3);
+    const cx2 = x + dx * 0.7 + rnd(-dx * 0.2, dx * 0.2);
+    const cy2 = y + dy * 0.7 + rnd(-dy * 0.2, dy * 0.2);
+    ctx.bezierCurveTo(cx1, cy1, cx2, cy2, x + dx, y + dy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function paintSky() {
+    const W = canvas.width, H = canvas.height;
+    // Base gradient — deep night blue-purple
+    const grad = ctx.createLinearGradient(0, 0, W * 0.4, H);
+    grad.addColorStop(0, '#0d0a2a');
+    grad.addColorStop(0.3, '#1a1060');
+    grad.addColorStop(0.6, '#221870');
+    grad.addColorStop(0.85, '#1a1050');
+    grad.addColorStop(1, '#0d0820');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Van Gogh swirling sky strokes
+    for (let i = 0; i < 320; i++) {
+      const x = rnd(-60, W + 60);
+      const y = rnd(-20, H * 0.75);
+      const angle = rnd(-0.3, 0.3) + Math.PI * 0.05;
+      const len = rnd(40, 160);
+      const dx = Math.cos(angle) * len;
+      const dy = Math.sin(angle) * len * rnd(0.1, 0.4);
+      const color = skyColors[rndInt(0, skyColors.length - 1)];
+      strokeBrush(x, y, dx, dy, rnd(4, 14), color, rnd(0.2, 0.55));
+    }
+
+    // Brighter swirl highlights
+    for (let i = 0; i < 180; i++) {
+      const x = rnd(-40, W + 40);
+      const y = rnd(0, H * 0.65);
+      const angle = rnd(-0.2, 0.25);
+      const len = rnd(20, 90);
+      const color = swirlColors[rndInt(0, swirlColors.length - 1)];
+      strokeBrush(x, y, Math.cos(angle) * len, Math.sin(angle) * len * 0.2, rnd(2, 7), color, rnd(0.15, 0.45));
+    }
+  }
+
+  function paintGroundAndFoliage() {
+    const W = canvas.width, H = canvas.height;
+    const groundY = H * 0.62;
+
+    // Ground base
+    const gGrad = ctx.createLinearGradient(0, groundY, 0, H);
+    gGrad.addColorStop(0, '#1a3520');
+    gGrad.addColorStop(0.4, '#122a18');
+    gGrad.addColorStop(1, '#0a1810');
+    ctx.fillStyle = gGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + rnd(-20, 20));
+    for (let x = 0; x <= W; x += 30) {
+      ctx.lineTo(x, groundY + rnd(-25, 25));
+    }
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fill();
+
+    // Ground brush strokes
+    for (let i = 0; i < 200; i++) {
+      const x = rnd(-30, W + 30);
+      const y = rnd(groundY - 10, H);
+      const color = greenColors[rndInt(0, greenColors.length - 1)];
+      strokeBrush(x, y, rnd(-40, 40), rnd(-30, 30), rnd(3, 12), color, rnd(0.3, 0.65));
+    }
+  }
+
+  function paintStem(x, baseY, height, lean = 0) {
+    const topX = x + lean;
+    const topY = baseY - height;
+    for (let i = 0; i < 6; i++) {
+      const off = rnd(-2, 2);
+      ctx.save();
+      ctx.globalAlpha = rnd(0.6, 0.9);
+      ctx.strokeStyle = greenColors[rndInt(0, 3)];
+      ctx.lineWidth = rnd(3, 7);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + off, baseY);
+      ctx.bezierCurveTo(
+        x + off + lean * 0.3, baseY - height * 0.4,
+        topX + off + lean * 0.2, topY + height * 0.3,
+        topX + off, topY
+      );
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function paintLeaf(x, y, angle, size, color) {
+    ctx.save();
+    ctx.globalAlpha = rnd(0.5, 0.85);
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(rnd(-2, 2), rnd(-size * 0.5, 0), size * rnd(0.25, 0.38), size * rnd(0.08, 0.14), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function paintSunflower(cx, cy, size) {
+    // Petals — long curved strokes radiating out
+    const numPetals = rndInt(14, 20);
+    for (let p = 0; p < numPetals; p++) {
+      const angle = (p / numPetals) * Math.PI * 2;
+      const pr = size * rnd(0.6, 0.85);
+      const pw = size * rnd(0.12, 0.2);
+      const color = sunflowerYellow[rndInt(0, sunflowerYellow.length - 1)];
+      ctx.save();
+      ctx.globalAlpha = rnd(0.7, 0.95);
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      for (let s = 0; s < 5; s++) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = pw * rnd(0.6, 1.0);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const ox = rnd(-2, 2), oy = rnd(-2, 2);
+        ctx.moveTo(ox, size * 0.25 + oy);
+        ctx.bezierCurveTo(
+          ox + rnd(-pw, pw), size * 0.5,
+          ox + rnd(-pw * 0.5, pw * 0.5), pr * 0.8,
+          ox + rnd(-pw * 0.3, pw * 0.3), pr
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Center — dark seedy disc built from many dots/dabs
+    const discR = size * 0.28;
+    for (let d = 0; d < 60; d++) {
+      const dr = rnd(0, discR);
+      const da = rnd(0, Math.PI * 2);
+      const dx = cx + Math.cos(da) * dr;
+      const dy = cy + Math.sin(da) * dr;
+      ctx.save();
+      ctx.globalAlpha = rnd(0.5, 0.9);
+      ctx.fillStyle = sunflowerCenter[rndInt(0, sunflowerCenter.length - 1)];
+      ctx.beginPath();
+      ctx.ellipse(dx, dy, rnd(2, 5), rnd(2, 5), rnd(0, Math.PI), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Leaves
+    const numLeaves = rndInt(2, 4);
+    for (let l = 0; l < numLeaves; l++) {
+      const la = rnd(0.3, Math.PI * 1.7);
+      const ld = size * rnd(0.3, 0.7);
+      paintLeaf(cx + Math.cos(la) * ld, cy + Math.sin(la) * ld, la + Math.PI * 0.5, size * rnd(0.35, 0.55), greenColors[rndInt(0, greenColors.length - 1)]);
+    }
+  }
+
+  function paintIris(cx, cy, size) {
+    // Three large upright petals
+    for (let p = 0; p < 3; p++) {
+      const angle = (p / 3) * Math.PI * 2 - Math.PI * 0.5;
+      const color = irisColors[rndInt(0, irisColors.length - 1)];
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.globalAlpha = rnd(0.6, 0.9);
+      for (let s = 0; s < 7; s++) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = rnd(3, 9);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rnd(-3, 3), rnd(-2, 2));
+        ctx.bezierCurveTo(
+          rnd(-size * 0.35, size * 0.35), -size * rnd(0.3, 0.5),
+          rnd(-size * 0.25, size * 0.25), -size * rnd(0.65, 0.85),
+          rnd(-size * 0.15, size * 0.15), -size * rnd(0.8, 1.0)
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Three drooping falls
+    for (let p = 0; p < 3; p++) {
+      const angle = (p / 3) * Math.PI * 2 + Math.PI * 0.17;
+      const color = irisColors[rndInt(0, Math.min(4, irisColors.length - 1))];
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.globalAlpha = rnd(0.55, 0.85);
+      for (let s = 0; s < 6; s++) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = rnd(4, 10);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rnd(-3, 3), rnd(-2, 2));
+        ctx.bezierCurveTo(
+          size * rnd(0.2, 0.45), -size * rnd(0.1, 0.25),
+          size * rnd(0.3, 0.55), size * rnd(0.15, 0.35),
+          size * rnd(0.25, 0.45), size * rnd(0.4, 0.6)
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Beard accent
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = '#f0d060';
+    for (let d = 0; d < 8; d++) {
+      ctx.beginPath();
+      ctx.ellipse(cx + rnd(-4, 4), cy + rnd(2, 8), rnd(2, 4), rnd(1, 3), rnd(0, Math.PI), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function paintRose(cx, cy, size) {
+    const color = roseColors[rndInt(0, roseColors.length - 1)];
+    const accent = petalAccents[rndInt(0, petalAccents.length - 1)];
+    // Swirling petals from outside in
+    const layers = rndInt(4, 7);
+    for (let l = layers; l >= 0; l--) {
+      const r = size * (l / layers) * rnd(0.85, 1.0);
+      const numP = rndInt(5, 8) + l;
+      for (let p = 0; p < numP; p++) {
+        const angle = (p / numP) * Math.PI * 2 + l * 0.4;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.globalAlpha = rnd(0.45, 0.8);
+        for (let s = 0; s < 4; s++) {
+          ctx.strokeStyle = l < 2 ? accent : color;
+          ctx.lineWidth = rnd(3, 8);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(rnd(-2, 2), rnd(-2, 2));
+          ctx.bezierCurveTo(
+            rnd(-r * 0.4, r * 0.4), -r * rnd(0.3, 0.6),
+            r * rnd(0.3, 0.6), -r * rnd(0.2, 0.5),
+            r + rnd(-r * 0.1, r * 0.1), rnd(-r * 0.15, r * 0.15)
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function paintWheatStalk(x, baseY, height) {
+    const topX = x + rnd(-20, 20);
+    const topY = baseY - height;
+    const color = '#c8a830';
+    ctx.save();
+    ctx.globalAlpha = rnd(0.4, 0.75);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = rnd(2, 5);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, baseY);
+    ctx.quadraticCurveTo(x + rnd(-15, 15), baseY - height * 0.6, topX, topY);
+    ctx.stroke();
+    // Grain head
+    for (let g = 0; g < rndInt(4, 8); g++) {
+      const gy = topY + g * rnd(6, 10);
+      ctx.strokeStyle = ['#d4aa20','#e8c030','#c09010'][rndInt(0, 2)];
+      ctx.lineWidth = rnd(2, 5);
+      ctx.beginPath();
+      ctx.moveTo(topX, gy);
+      ctx.lineTo(topX + rnd(-12, 12), gy + rnd(-6, 6));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    paintSky();
+    paintGroundAndFoliage();
+
+    const groundY = H * 0.63;
+
+    // Scatter wheat stalks in background
+    const numWheat = rndInt(18, 30);
+    for (let i = 0; i < numWheat; i++) {
+      const wx = rnd(0, W);
+      const wy = rnd(groundY - 10, groundY + 30);
+      paintWheatStalk(wx, wy, rnd(H * 0.12, H * 0.28));
+    }
+
+    // Place sunflowers — taller, staggered
+    const sunflowerData = [];
+    const numSunflowers = rndInt(6, 10);
+    for (let i = 0; i < numSunflowers; i++) {
+      const x = rnd(W * 0.03, W * 0.97);
+      const stemH = rnd(H * 0.25, H * 0.48);
+      const baseY = rnd(groundY - 20, groundY + 35);
+      const size = rnd(W * 0.032, W * 0.065);
+      sunflowerData.push({ x, baseY, stemH, size });
+    }
+    sunflowerData.sort((a, b) => a.baseY - b.baseY);
+    sunflowerData.forEach(({ x, baseY, stemH, size }) => {
+      paintStem(x, baseY, stemH, rnd(-15, 15));
+      paintSunflower(x + rnd(-10, 10) + rnd(-15, 15), baseY - stemH + rnd(-10, 10), size);
+    });
+
+    // Irises — grouped in clusters
+    const numIrisClusters = rndInt(3, 6);
+    for (let c = 0; c < numIrisClusters; c++) {
+      const clusterX = rnd(W * 0.05, W * 0.92);
+      const clusterY = rnd(groundY - 5, groundY + 40);
+      const clusterN = rndInt(2, 5);
+      for (let i = 0; i < clusterN; i++) {
+        const ix = clusterX + rnd(-60, 60);
+        const iy = clusterY + rnd(-15, 15);
+        const stemH = rnd(H * 0.16, H * 0.3);
+        const size = rnd(W * 0.022, W * 0.042);
+        paintStem(ix, iy, stemH, rnd(-8, 8));
+        paintIris(ix + rnd(-8, 8), iy - stemH + rnd(-8, 8), size);
+        // Sword leaves
+        for (let l = 0; l < rndInt(2, 4); l++) {
+          const la = rnd(-0.4, 0.4) + (Math.random() > 0.5 ? 0 : Math.PI);
+          paintLeaf(ix + Math.cos(la) * rnd(10, 30), iy - rnd(stemH * 0.2, stemH * 0.7), la - Math.PI * 0.5, stemH * rnd(0.3, 0.5), greenColors[rndInt(0, greenColors.length - 1)]);
+        }
+      }
+    }
+
+    // Roses scattered
+    const numRoses = rndInt(4, 8);
+    for (let i = 0; i < numRoses; i++) {
+      const rx = rnd(W * 0.04, W * 0.95);
+      const ry = rnd(groundY - 5, groundY + 45);
+      const stemH = rnd(H * 0.1, H * 0.22);
+      const size = rnd(W * 0.018, W * 0.035);
+      paintStem(rx, ry, stemH, rnd(-10, 10));
+      paintRose(rx + rnd(-8, 8), ry - stemH + rnd(-6, 6), size);
+      for (let l = 0; l < rndInt(1, 3); l++) {
+        const la = rnd(0.2, Math.PI * 1.8);
+        paintLeaf(rx + Math.cos(la) * rnd(8, 20), ry - rnd(stemH * 0.15, stemH * 0.6), la - Math.PI * 0.5, stemH * rnd(0.25, 0.4), greenColors[rndInt(0, greenColors.length - 1)]);
+      }
+    }
+
+    // Extra foliage brush strokes on top
+    for (let i = 0; i < 120; i++) {
+      const x = rnd(0, W);
+      const y = rnd(groundY * 0.85, H);
+      strokeBrush(x, y, rnd(-50, 50), rnd(-40, 20), rnd(2, 9), greenColors[rndInt(0, greenColors.length - 1)], rnd(0.2, 0.55));
+    }
+
+    // Luminous halos around a few flowers (Van Gogh light effect)
+    sunflowerData.slice(0, 3).forEach(({ x, baseY, stemH, size }) => {
+      const fx = x + rnd(-10, 10);
+      const fy = baseY - stemH;
+      const glow = ctx.createRadialGradient(fx, fy, size * 0.1, fx, fy, size * 2.2);
+      glow.addColorStop(0, 'rgba(240,200,60,0.18)');
+      glow.addColorStop(0.5, 'rgba(200,160,30,0.07)');
+      glow.addColorStop(1, 'rgba(200,160,30,0)');
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(fx, fy, size * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+})();
+
+// ========== INIT ==========
+load();
+render();
+</script>
+</body>
+</html>
